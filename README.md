@@ -22,6 +22,8 @@ Colemak KRL generates user-level Linux XKB layouts and Korean IME configurations
 
 [`spec.py`](./colemak_krl/spec.py) validates the vendored 47-key [`spec/colemakp.json`](./spec/colemakp.json) bijection, then [`xkb.py`](./colemak_krl/xkb.py) emits all four XKB variants from `us(basic)` (omitting `us(colemak)` and `AltGr` so `<RALT>` and `<HNGL>` emit `Hangul` with zero modifier bits). [`fcitx5.py`](./colemak_krl/fcitx5.py) and [`kime.py`](./colemak_krl/kime.py) generate matching IME configs, [`verify.py`](./colemak_krl/verify.py) compiles every variant headlessly with `libxkbcommon` and `xkbcomp`, and [`installer.py`](./colemak_krl/installer.py) writes XDG files with rollback backups in `manifest.json`.
 
+For deeper details on the input pipeline, a side-by-side comparison with alternatives (`keyd`/`kanata`, QMK, `xmodmap`, etc.), and known limitations, see [Design rationale, alternatives, and limitations (docs/architecture.md)](./docs/architecture.md).
+
 ## Quickstart
 
 Browse tasks interactively with `just --choose`, or verify and install with `uv`:

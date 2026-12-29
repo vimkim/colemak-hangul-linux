@@ -22,6 +22,8 @@ Colemak KRL은 [vimkim/colemakp](https://github.com/vimkim/colemakp)의 `spec/co
 
 [`spec.py`](./colemak_krl/spec.py)가 47키 [`spec/colemakp.json`](./spec/colemakp.json)의 94자 아스키 전단사를 검증하면, [`xkb.py`](./colemak_krl/xkb.py)가 `us(basic)`을 바탕으로 4가지 XKB 변종을 생성합니다(`us(colemak)`과 `AltGr`을 제외해 `<RALT>`와 `<HNGL>`이 수정자 비트 없이 `Hangul`만 내보냅니다). [`fcitx5.py`](./colemak_krl/fcitx5.py)와 [`kime.py`](./colemak_krl/kime.py)가 IME 설정을 만들고, [`verify.py`](./colemak_krl/verify.py)가 `libxkbcommon`과 `xkbcomp`로 헤드리스 검증을 마친 뒤 [`installer.py`](./colemak_krl/installer.py)가 `manifest.json` 백업과 함께 XDG 경로에 설치합니다.
 
+자세한 아키텍처, 다른 구현 방식(`keyd`/`kanata`, QMK, `xmodmap` 등)과의 장단점 비교, 그리고 알려진 한계는 [설계 배경, 대안 비교 및 한계 (docs/architecture.ko.md)](./docs/architecture.ko.md)를 참고하세요.
+
 ## 빠른 시작
 
 `just --choose`로 작업을 골라 실행하거나, `uv`로 바로 검증하고 설치할 수 있습니다.
