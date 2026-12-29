@@ -1,0 +1,71 @@
+"""Headless XKB compilation and behavioral tests via libxkbcommon and xkbcomp."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from colemak_krl.spec import load_spec
+from colemak_krl.verify import verify_xkb_dir
+from colemak_krl.xkb import render_symbols, write_xkb_tree
+
+
+class XkbTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.spec = load_spec()
+
+    def test_standard_xkb_is_default_and_writes_no_types_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            xkb_dir = Path(tmp) / "xkb"
+            written = write_xkb_tree(xkb_dir, self.spec)
+            rel_paths = sorted(p.relative_to(xkb_dir).as_posix() for p in written)
+            self.assertEqual(rel_paths, ["rules/evdev.xml", "symbols/colemak_krl"])
+            self.assertFalse((xkb_dir / "types").exists())
+
+            results = verify_xkb_dir(xkb_dir, ctrl_preserve=False, spec=self.spec)
+            self.assertEqual(len(results), 4)
+            for res in results:
+                self.assertFalse(res.ctrl_preserve)
+                self.assertEqual(res.keys_checked, 47)
+                self.assertEqual(res.colemak_shortcuts_checked, 17)
+                self.assertEqual(res.swap_shortcuts_checked, 13)
+
+    def test_opt_in_ctrl_preserve_writes_types_and_preserves_chords(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            xkb_dir = Path(tmp) / "xkb"
+            written = write_xkb_tree(xkb_dir, self.spec, ctrl_preserve=True)
+            rel_paths = sorted(p.relative_to(xkb_dir).as_posix() for p in written)
+            self.assertEqual(
+                rel_paths,
+                [
+                    "rules/evdev.xml",
+                    "symbols/colemak_krl",
+                    "types/colemak_krl",
+                    "types/complete",
+                ],
+            )
+            complete_txt = (xkb_dir / "types" / "complete").read_text(encoding="utf-8")
+            self.assertNotIn('include "complete"', complete_txt)
+            self.assertIn('include "colemak_krl"', complete_txt)
+
+            results = verify_xkb_dir(xkb_dir, ctrl_preserve=True, spec=self.spec)
+            self.assertEqual(len(results), 4)
+            for res in results:
+                self.assertTrue(res.ctrl_preserve)
+                self.assertEqual(res.keys_checked, 47)
+                self.assertEqual(res.colemak_shortcuts_checked, 17)
+                self.assertEqual(res.swap_shortcuts_checked, 13)
+
+    def test_symbols_never_include_colemak_or_altgr_or_invalid_modifier_map(self) -> None:
+        symbols = render_symbols(self.spec, ctrl_preserve=False)
+        self.assertNotIn("us(colemak)", symbols)
+        self.assertNotIn("ralt_switch", symbols)
+        self.assertNotIn("ISO_Level3_Shift", symbols)
+        self.assertNotIn("modifier_map None", symbols)
+        self.assertIn('include "us(basic)"', symbols)
+        self.assertIn("LockMods(modifiers=Lock)", symbols)
+
+
+if __name__ == "__main__":
+    unittest.main()

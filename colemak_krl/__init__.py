@@ -1,0 +1,59 @@
+"""Colemak KRL: Linux XKB + fcitx5/kime generator and installer for colemakp."""
+
+from __future__ import annotations
+
+__version__ = "0.1.0"
+
+VARIANTS: tuple[str, ...] = (
+    "colemakp",
+    "colemak",
+    "colemakp_caps_bksp",
+    "colemak_caps_bksp",
+)
+
+VARIANT_ALIASES: dict[str, str] = {
+    "colemakp": "colemakp",
+    "colemak": "colemak",
+    "colemakp_caps_bksp": "colemakp_caps_bksp",
+    "colemak_caps_bksp": "colemak_caps_bksp",
+    "colemakp-capslock-unmapped": "colemakp",
+    "colemak-capslock-unmapped": "colemak",
+    "colemakp-capslock-to-backspace": "colemakp_caps_bksp",
+    "colemak-capslock-to-backspace": "colemak_caps_bksp",
+}
+
+VARIANT_METADATA: dict[str, dict[str, object]] = {
+    "colemakp": {
+        "profile": "colemakp",
+        "capslock_as_backspace": False,
+        "xkb_description": "English (Colemakp KRL)",
+        "short_label": "Colemakp KRL",
+    },
+    "colemak": {
+        "profile": "colemak",
+        "capslock_as_backspace": False,
+        "xkb_description": "English (Colemak KRL)",
+        "short_label": "Colemak KRL",
+    },
+    "colemakp_caps_bksp": {
+        "profile": "colemakp",
+        "capslock_as_backspace": True,
+        "xkb_description": "English (Colemakp KRL, Caps->Bksp)",
+        "short_label": "Colemakp KRL (Caps->Bksp)",
+    },
+    "colemak_caps_bksp": {
+        "profile": "colemak",
+        "capslock_as_backspace": True,
+        "xkb_description": "English (Colemak KRL, Caps->Bksp)",
+        "short_label": "Colemak KRL (Caps->Bksp)",
+    },
+}
+
+
+def resolve_variant(name: str) -> str:
+    """Resolve a canonical variant name or colemak-krw alias."""
+    canonical = VARIANT_ALIASES.get(name)
+    if canonical is None:
+        valid = ", ".join(VARIANTS)
+        raise ValueError(f"Unknown variant {name!r}; expected one of: {valid}")
+    return canonical
