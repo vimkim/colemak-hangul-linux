@@ -7,3 +7,6 @@ build/
 *.egg-info/
 .venv/
 generated/
+assets/readme/source/*.finalize*.json
+assets/readme/source/*.delivery.json
+.archify/

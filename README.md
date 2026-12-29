@@ -1,92 +1,132 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="Colemak KRL — Linux XKB layouts and fcitx5/kime configs for Colemak and Colemakp with Korean Dubeolsik">
+  </picture>
+</p>
+
 <p align="center"><strong>English</strong> · <a href="./README.ko.md">한국어</a></p>
 
-# Colemak KRL
-
-`colemak-krl` is the Linux XKB + Korean IME (`fcitx5` / `kime`) implementation of [vimkim/colemakp](https://github.com/vimkim/colemakp) (`spec/colemakp.json` v1.0.0). It generates user-level XKB layouts for all four `colemak` / `colemakp` variants with `Right Alt` mapped cleanly to `Hangul` (no `AltGr`), alongside ready-to-use `fcitx5` (`fcitx5-hangul`) and `kime` configurations, a `libxkbcommon` + `xkbcomp` verifier, and a reversible XDG installer.
+Colemak KRL generates user-level Linux XKB layouts and Korean IME configurations (`fcitx5` and `kime`) directly from the [vimkim/colemakp](https://github.com/vimkim/colemakp) `spec/colemakp.json` v1.0.0 specification. It pairs Colemak or Colemakp with KS X 5002 Dubeolsik and maps `Right Alt` to `Hangul` without an `AltGr` layer.
 
 ## How it works
 
-1. **Standard XKB base (`~/.config/xkb/symbols/colemak_krl`)**: Generated directly from the vendored [`spec/colemakp.json`](./spec/colemakp.json) SSOT, inheriting `us(basic)` (never `us(colemak)` or `level3(ralt_switch)`). `<RALT>` and `<HNGL>` emit `Hangul` (`ONE_LEVEL`, zero modifier bits) so `Right Alt` toggles Korean/English without triggering `AltGr` or opening app menu bars, while `<LALT>` remains `Alt_L`.
-2. **Primary IME — `fcitx5` + `fcitx5-hangul`**: Keeps the display server layout on `colemak_krl-*` and sets `Layout=us` only inside `fcitx5` for the `hangul` input method. That gives two-state switching (`English <-> Hangul`) while keeping `Ctrl+T` and `Alt+T` on Colemak positions in both modes.
-3. **Secondary IME — `kime`**: Sets `latin.preferred_direct: true` (passing English and all `Ctrl`/`Alt`/`Super` chords through to XKB `colemak_krl`) and `hangul.layout: dubeolsik` (reading hardware keycodes directly) with `AltR`/`Hangul` toggle.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/how-it-works-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/how-it-works-light.svg">
+    <img src="./assets/readme/how-it-works-light.svg" width="100%" alt="Dataflow from spec/colemakp.json through XKB/IME generators, libxkbcommon/xkbcomp verification, and XDG manifest installation">
+  </picture>
+</p>
 
-## Variants
-
-| Variant | Alias (`colemak-krw`) | XKB description | English layout | `CapsLock` |
-| --- | --- | --- | --- | --- |
-| `colemakp` *(default)* | `colemakp-capslock-unmapped` | `English (Colemakp KRL)` | `colemakp` | Untouched (`Caps_Lock`) |
-| `colemak` | `colemak-capslock-unmapped` | `English (Colemak KRL)` | `colemak` | Untouched (`Caps_Lock`) |
-| `colemakp_caps_bksp` | `colemakp-capslock-to-backspace` | `English (Colemakp KRL, Caps->Bksp)` | `colemakp` | `BackSpace` (`Shift+CapsLock` toggles Caps) |
-| `colemak_caps_bksp` | `colemak-capslock-to-backspace` | `English (Colemak KRL, Caps->Bksp)` | `colemak` | `BackSpace` (`Shift+CapsLock` toggles Caps) |
-
-## Shortcut and Hangul composition design
-
-- **`Ctrl+T` / `Alt+T` follow Colemak in both English and Hangul modes**: Pressing physical `KeyF` (`t` in Colemak) with `Ctrl` or `Alt` emits `Ctrl+t` / `Alt+t` in both modes (`fcitx5` virtual `Layout=us` + `kime` hardware keycode reading). Note: older `fcitx5` releases (`< 5.1.12`) had an `Alt` forwarding bug under `customXkbState` (`fcitx5-hangul#19`); `colemak-krl doctor` checks your installed version.
-- **Simple standard XKB for `colemakp` symbols by default**: Pressing `Ctrl+Digit1` produces `Ctrl+!` and `Ctrl+BracketLeft` produces `Ctrl+{`, matching the base symbols without installing custom `~/.config/xkb/types/complete` overrides. If you specifically want Windows-style `Ctrl+1` / `Ctrl+[` (`COLEMAKP_SWAP`), opt in with `--ctrl-preserve` (`just install-ctrl-preserve`).
-- **Anti-`살아ㅆ` safeguards**: Generated `fcitx5` config clears `[Hotkey/AltTriggerKeys]` (no bare `Shift` hotkey) and sets `WordCommit=False` in `conf/hangul.conf` so typing shifted twin consonants (`ㅆ`, `ㄲ`, `ㅃ`, `ㄸ`, `ㅉ`) during active composition does not split syllables prematurely.
-
-## Desktop setup
-
-1. **KDE Plasma (Wayland / X11)** *(recommended)*:
-   - Run `just install` (or `just install-kime` if using `kime`).
-   - Open **System Settings -> Keyboard -> Virtual Keyboard** and select **Fcitx 5** (or `kime`).
-   - For XWayland/Electron apps on Plasma Wayland, pass `--enable-wayland-ime` (Chromium/Electron/VS Code) or set `XMODIFIERS=@im=fcitx` only where needed.
-2. **GNOME (Wayland)**:
-   - Use **`fcitx5`** (`just install`). Do **not** use `kime-wayland` on GNOME Wayland because Mutter does not implement `zwp_input_method_v2`.
-   - Select the `colemak_krl` layout in GNOME Settings or manage input via `fcitx5`.
-3. **Hyprland (Wayland)**:
-   - Add to `~/.config/hypr/hyprland.conf`:
-     ```ini
-     input {
-         kb_layout = colemak_krl
-         kb_variant = colemakp
-     }
-     exec-once = fcitx5 -d
-     ```
-   - (`kime` also works on Hyprland via `exec-once = kime`.)
-4. **X11**:
-   - Load directly with `setxkbmap -I"$HOME/.config/xkb" colemak_krl -variant colemakp` (or let `fcitx5` manage the group layout).
+[`spec.py`](./colemak_krl/spec.py) validates the vendored 47-key [`spec/colemakp.json`](./spec/colemakp.json) bijection, then [`xkb.py`](./colemak_krl/xkb.py) emits all four XKB variants from `us(basic)` (omitting `us(colemak)` and `AltGr` so `<RALT>` and `<HNGL>` emit `Hangul` with zero modifier bits). [`fcitx5.py`](./colemak_krl/fcitx5.py) and [`kime.py`](./colemak_krl/kime.py) generate matching IME configs, [`verify.py`](./colemak_krl/verify.py) compiles every variant headlessly with `libxkbcommon` and `xkbcomp`, and [`installer.py`](./colemak_krl/installer.py) writes XDG files with rollback backups in `manifest.json`.
 
 ## Quickstart
 
-Browse tasks interactively with `just --choose`, or run commands directly with `uv` (or `./bin/colemak-krl`):
+Browse tasks interactively with `just --choose`, or verify and install with `uv`:
 
 ```sh
 just --choose
 just check
-just doctor
-just install          # standard XKB + fcitx5 (colemakp)
-just install-kime     # standard XKB + kime (KDE Plasma / Hyprland)
-just uninstall        # remove managed files and restore backups
+just install
+just uninstall
 ```
 
-To test generation or installation without modifying `$HOME`:
-
-```sh
-uv run colemak-krl generate --out ./generated --variant colemakp --ime both
-uv run colemak-krl verify
-uv run colemak-krl install --ime both --config-home /tmp/test-cfg --state-home /tmp/test-state --dry-run
-```
-
-If `fcitx5` is running when installing, stop it cleanly first (`fcitx5-remote -e`) or pass `--stop-fcitx5` so `fcitx5` does not overwrite `~/.config/fcitx5/profile` on exit.
-
-## Real-app smoke checklist
-
-After logging in with the installed config, verify in terminal, editor, and browser:
-
-- [ ] `Right Alt` toggles `English (colemakp) <-> Hangul` without opening the window menu bar.
-- [ ] Typing `살았다`, `좋아졌다`, `깎았다`, `닭이` commits cleanly without `살아ㅆ다` splits.
-- [ ] `Ctrl+T` (physical `KeyF`) and `Alt+T` work in both English and Hangul modes.
-- [ ] `Digit1` -> `!`, `Shift+Digit1` -> `1`, `BracketLeft` -> `{`, `Shift+BracketLeft` -> `[`, and `Ctrl+Digit1` -> `Ctrl+!`.
+You can also invoke the CLI directly with `uv run colemak-krl` or `./bin/colemak-krl`.
 
 ## Proof
 
-Verified headlessly on Linux with `uv` (`Python 3.14`), `libxkbcommon`, and `xkbcomp`:
+Verified headlessly on Linux (`uv`, `Python 3.14`, `libxkbcommon`, `xkbcomp`) via `just check`:
 
 ```text
-Ran 15 tests in 1.357s — OK
+Ran 15 tests in 1.297s
+
+OK
 OK colemakp            ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak             ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp_caps_bksp  ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak_caps_bksp   ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK colemakp            ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK colemak             ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK colemakp_caps_bksp  ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK colemak_caps_bksp   ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 ```
+
+## Usage and configuration
+
+Install a single primary layout or switch between the four generated variants:
+
+| Variant | Alias (`colemak-krw`) | XKB description | English layout | `CapsLock` |
+| --- | --- | --- | --- | --- |
+| `colemakp` (default) | `colemakp-capslock-unmapped` | `English (Colemakp KRL)` | `colemakp` | Untouched (`Caps_Lock`) |
+| `colemak` | `colemak-capslock-unmapped` | `English (Colemak KRL)` | `colemak` | Untouched (`Caps_Lock`) |
+| `colemakp_caps_bksp` | `colemakp-capslock-to-backspace` | `English (Colemakp KRL, Caps->Bksp)` | `colemakp` | `BackSpace` (`Shift+CapsLock` toggles Caps) |
+| `colemak_caps_bksp` | `colemak-capslock-to-backspace` | `English (Colemak KRL, Caps->Bksp)` | `colemak` | `BackSpace` (`Shift+CapsLock` toggles Caps) |
+
+### Shortcuts and Hangul composition
+
+- Pressing `Ctrl+T` or `Alt+T` (physical `KeyF`, Colemak `t`) emits `Ctrl+t` or `Alt+t` in both English and Hangul modes. `fcitx5` keeps the display server on `colemak_krl-*` and sets `Layout=us` only on the `hangul` entry, while `kime` sets `preferred_direct: true` and reads hardware keycodes for Dubeolsik. Older `fcitx5` releases (`< 5.1.12`) had an `Alt` forwarding bug under `customXkbState` (`fcitx5-hangul#19`), which `uv run colemak-krl doctor` flags automatically.
+- Standard XKB (`TWO_LEVEL`) is the default so `~/.config/xkb/types/complete` stays untouched. `Ctrl+Digit1` produces `Ctrl+!` and `Ctrl+BracketLeft` produces `Ctrl+{`. Pass `--ctrl-preserve` (or run `just install-ctrl-preserve`) to enable `COLEMAKP_SWAP` if you want Windows-style `Ctrl+1` and `Ctrl+[`.
+- Generated `fcitx5` config clears `[Hotkey/AltTriggerKeys]` (no bare `Shift` trigger) and sets `WordCommit=False` in `conf/hangul.conf` so typing shifted twin consonants during active composition does not split syllables such as `살았다` into `살아ㅆ다`.
+
+### Desktop setup
+
+1. **KDE Plasma (Wayland or X11)** (primary): Run `just install` (or `just install-kime` for `kime`), then select Fcitx 5 (or `kime`) under System Settings, Keyboard, Virtual Keyboard. Pass `--enable-wayland-ime` for Chromium or Electron apps when needed.
+2. **GNOME (Wayland)**: Use `fcitx5` (`just install`) and pick `colemak_krl` in Settings or `fcitx5`. Do not use `kime-wayland` on GNOME because Mutter does not implement `zwp_input_method_v2`.
+3. **Hyprland (Wayland)**: Add the block below to `~/.config/hypr/hyprland.conf` (or swap `fcitx5 -d` for `kime`).
+4. **X11**: Load directly with `setxkbmap -I"$HOME/.config/xkb" colemak_krl -variant colemakp` or let `fcitx5` manage the group layout.
+
+```ini
+input {
+    kb_layout = colemak_krl
+    kb_variant = colemakp
+}
+exec-once = fcitx5 -d
+```
+
+### Safe dry-run and non-destructive testing
+
+Generate artifacts without touching `$HOME`, or test installation against temporary XDG directories:
+
+```sh
+uv run colemak-krl generate --out ./generated --variant colemakp --ime both
+uv run colemak-krl install --ime both --config-home /tmp/test-cfg --state-home /tmp/test-state --dry-run
+uv run colemak-krl doctor
+```
+
+If `fcitx5` is already running when you install, stop it cleanly first with `fcitx5-remote -e` or pass `--stop-fcitx5` so `fcitx5` does not overwrite `~/.config/fcitx5/profile` on exit.
+
+### Real-app smoke checklist
+
+- Confirm `Right Alt` toggles English and Hangul without opening window menu bars.
+- Confirm `살았다`, `좋아졌다`, `깎았다`, and `닭이` commit cleanly without `살아ㅆ다` splits.
+- Confirm `Ctrl+T` (physical `KeyF`) and `Alt+T` work in both English and Hangul modes.
+- Confirm `Digit1` types `!`, `Shift+Digit1` types `1`, `BracketLeft` types `{`, `Shift+BracketLeft` types `[`, and `Ctrl+Digit1` triggers `Ctrl+!`.
+
+## Development and license
+
+```text
+spec/colemakp.json              # Vendored SSOT v1.0.0 (47 keys)
+colemak_krl/
+  spec.py                       # SSOT loader and 94-ASCII bijection validator
+  xkb.py                        # 4-variant XKB symbols, evdev.xml, opt-in types
+  fcitx5.py                     # fcitx5 profile, config, and hangul.conf generator
+  kime.py                       # kime config.yaml generator
+  installer.py                  # XDG installer with backup manifest and rollback
+  verify.py                     # Headless libxkbcommon + xkbcomp verifier
+  doctor.py                     # DE, IME version, env, and anti-split auditor
+  cli.py                        # CLI entrypoint (uv run colemak-krl / bin/colemak-krl)
+scripts/render-readme-diagrams.sh
+tests/                          # 15 unittest and CLI integration tests
+```
+
+Run the test suite, XKB verification, and diagram export locally:
+
+```sh
+just check
+just readme-diagrams
+```
+
+- Layout specification SSOT: [vimkim/colemakp](https://github.com/vimkim/colemakp)
+- Windows sibling implementation: [vimkim/colemak-krw](https://github.com/vimkim/colemak-krw)

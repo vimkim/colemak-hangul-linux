@@ -1,3 +1,5 @@
+archify := env_var_or_default("ARCHIFY", env_var("HOME") + "/.agents/skills/archify")
+
 # List available recipes
 [private]
 default:
@@ -44,6 +46,11 @@ generate:
 [group('dev')]
 clean:
     rm -rf generated .pytest_cache .venv colemak_krl/__pycache__ tests/__pycache__
+
+# Regenerate Archify light and dark README diagrams
+[group('dev')]
+readme-diagrams:
+    ARCHIFY="{{archify}}" ./scripts/render-readme-diagrams.sh
 
 # Install primary variant (colemakp) with standard XKB and fcitx5
 [group('install')]
