@@ -49,7 +49,7 @@ def default_state_home(override: Path | None = None) -> Path:
 
 
 def _manifest_path(state_home: Path) -> Path:
-    return state_home / "colemak-krl" / "manifest.json"
+    return state_home / "colemak-hangul-linux" / "manifest.json"
 
 
 def _load_manifest(state_home: Path) -> dict[str, object]:
@@ -111,7 +111,7 @@ def _backup_if_needed(
     backup_str: str | None = None
     if target.exists() and not _is_managed_file(target):
         rel = target.relative_to(config_home)
-        backup_path = state_home / "colemak-krl" / "backups" / timestamp / rel
+        backup_path = state_home / "colemak-hangul-linux" / "backups" / timestamp / rel
         backup_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(target, backup_path)
         backup_str = str(backup_path)
@@ -161,13 +161,13 @@ def _cleanup_empty_parents(path: Path, stop_at: Path) -> None:
 def _planned_targets(plan: InstallPlan) -> list[tuple[Path, str]]:
     xkb_dir = plan.config_home / "xkb"
     targets: list[tuple[Path, str]] = [
-        (xkb_dir / "symbols" / "colemak_krl", "xkb"),
+        (xkb_dir / "symbols" / "colemak_hangul", "xkb"),
         (xkb_dir / "rules" / "evdev.xml", "xkb"),
     ]
     if plan.ctrl_preserve:
         targets.extend(
             [
-                (xkb_dir / "types" / "colemak_krl", "xkb"),
+                (xkb_dir / "types" / "colemak_hangul", "xkb"),
                 (xkb_dir / "types" / "complete", "xkb"),
             ]
         )
@@ -261,7 +261,7 @@ def install_configs(
     # Remove stale types/* if switching from --ctrl-preserve back to standard XKB.
     if not ctrl_preserve:
         for stale in (
-            cfg_home / "xkb" / "types" / "colemak_krl",
+            cfg_home / "xkb" / "types" / "colemak_hangul",
             cfg_home / "xkb" / "types" / "complete",
         ):
             removed, _ = _remove_stale_file(stale, manifest_files, dry_run=False)
@@ -297,7 +297,7 @@ def uninstall_configs(
     state_home: Path | None = None,
     dry_run: bool = False,
 ) -> dict[str, object]:
-    """Remove managed colemak-krl files and restore backed-up user files."""
+    """Remove managed colemak-hangul-linux files and restore backed-up user files."""
     if ime not in VALID_UNINSTALL_IMES:
         raise ValueError(
             f"Unsupported uninstall target {ime!r}; expected one of: {', '.join(VALID_UNINSTALL_IMES)}"
@@ -310,9 +310,9 @@ def uninstall_configs(
 
     target_components = {"xkb", "fcitx5", "kime"} if ime == "all" else {ime}
     known_candidates: list[tuple[Path, str]] = [
-        (cfg_home / "xkb" / "symbols" / "colemak_krl", "xkb"),
+        (cfg_home / "xkb" / "symbols" / "colemak_hangul", "xkb"),
         (cfg_home / "xkb" / "rules" / "evdev.xml", "xkb"),
-        (cfg_home / "xkb" / "types" / "colemak_krl", "xkb"),
+        (cfg_home / "xkb" / "types" / "colemak_hangul", "xkb"),
         (cfg_home / "xkb" / "types" / "complete", "xkb"),
         (cfg_home / "fcitx5" / "profile", "fcitx5"),
         (cfg_home / "fcitx5" / "config", "fcitx5"),

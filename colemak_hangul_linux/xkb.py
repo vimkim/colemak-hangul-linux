@@ -7,7 +7,7 @@ from pathlib import Path
 from . import VARIANT_METADATA, VARIANTS, resolve_variant
 from .spec import ColemakSpec, KeySpec
 
-MANAGED_MARKER = "Managed by colemak-krl"
+MANAGED_MARKER = "Managed by colemak-hangul-linux"
 
 # Authoritative mapping from W3C KeyboardEvent.code to (XKB key name, evdev XKB keycode).
 W3C_TO_XKB: dict[str, tuple[str, int]] = {
@@ -193,7 +193,7 @@ def _render_variant_block(
 
 
 def render_symbols(spec: ColemakSpec, ctrl_preserve: bool = False) -> str:
-    """Render symbols/colemak_krl containing all four colemak-krl variants."""
+    """Render symbols/colemak_hangul containing all four colemak-hangul-linux variants."""
     if len(W3C_TO_XKB) != 47:
         raise RuntimeError(f"Expected 47 W3C->XKB mappings, got {len(W3C_TO_XKB)}")
     for key in spec.keys:
@@ -211,11 +211,11 @@ def render_symbols(spec: ColemakSpec, ctrl_preserve: bool = False) -> str:
     return "\n".join(blocks)
 
 
-def render_types_colemak_krl() -> str:
-    """Render types/colemak_krl defining COLEMAKP_SWAP for Ctrl/Alt chord preservation."""
+def render_types_colemak_hangul() -> str:
+    """Render types/colemak_hangul defining COLEMAKP_SWAP for Ctrl/Alt chord preservation."""
     return f"""// {MANAGED_MARKER}
 // Preserves Ctrl+<digit/bracket> and Alt+<digit/bracket> on colemakp Shift-swapped keys.
-default partial xkb_types "colemak_krl" {{
+default partial xkb_types "colemak_hangul" {{
     type "COLEMAKP_SWAP" {{
         modifiers = Shift + Control + Mod1;
         map[None] = Level1;
@@ -240,7 +240,7 @@ default partial xkb_types "colemak_krl" {{
 
 
 def render_types_complete() -> str:
-    """Render user types/complete merging standard types with colemak_krl (no self-include)."""
+    """Render user types/complete merging standard types with colemak_hangul (no self-include)."""
     return f"""// {MANAGED_MARKER}
 // Extends standard XKB complete types with COLEMAKP_SWAP without recursive self-include.
 default xkb_types "complete" {{
@@ -251,13 +251,13 @@ default xkb_types "complete" {{
     include "level5"
     include "extra"
     include "numpad"
-    include "colemak_krl"
+    include "colemak_hangul"
 }};
 """
 
 
 def render_evdev_xml() -> str:
-    """Render rules/evdev.xml so GNOME/KDE/fcitx5 pickers discover colemak_krl variants."""
+    """Render rules/evdev.xml so GNOME/KDE/fcitx5 pickers discover colemak_hangul variants."""
     variant_nodes = []
     for variant in VARIANTS:
         desc = str(VARIANT_METADATA[variant]["xkb_description"])
@@ -279,9 +279,9 @@ def render_evdev_xml() -> str:
   <layoutList>
     <layout>
       <configItem>
-        <name>colemak_krl</name>
+        <name>colemak_hangul</name>
         <shortDescription>en</shortDescription>
-        <description>English (Colemakp KRL)</description>
+        <description>English (Colemakp Hangul)</description>
         <countryList>
           <iso3166Id>US</iso3166Id>
         </countryList>
@@ -301,13 +301,13 @@ def render_evdev_xml() -> str:
 def render_full_keymap(variant: str = "colemakp", ctrl_preserve: bool = False) -> str:
     """Render a standalone xkb_keymap wrapper for xkbcomp testing or direct loading."""
     canonical = resolve_variant(variant)
-    types_include = 'include "complete"' if not ctrl_preserve else 'include "complete+colemak_krl"'
+    types_include = 'include "complete"' if not ctrl_preserve else 'include "complete+colemak_hangul"'
     return f"""// {MANAGED_MARKER}
 xkb_keymap {{
     xkb_keycodes  {{ include "evdev+aliases(qwerty)" }};
     xkb_types     {{ {types_include} }};
     xkb_compat    {{ include "complete" }};
-    xkb_symbols   {{ include "pc+colemak_krl({canonical})+inet(evdev)" }};
+    xkb_symbols   {{ include "pc+colemak_hangul({canonical})+inet(evdev)" }};
     xkb_geometry  {{ include "pc(pc104)" }};
 }};
 """
@@ -317,7 +317,7 @@ def write_xkb_tree(dest_xkb_dir: Path, spec: ColemakSpec, ctrl_preserve: bool = 
     """Write generated XKB tree under dest_xkb_dir and return written paths."""
     written: list[Path] = []
 
-    symbols_path = dest_xkb_dir / "symbols" / "colemak_krl"
+    symbols_path = dest_xkb_dir / "symbols" / "colemak_hangul"
     symbols_path.parent.mkdir(parents=True, exist_ok=True)
     symbols_path.write_text(render_symbols(spec, ctrl_preserve=ctrl_preserve), encoding="utf-8")
     written.append(symbols_path)
@@ -331,9 +331,9 @@ def write_xkb_tree(dest_xkb_dir: Path, spec: ColemakSpec, ctrl_preserve: bool = 
         types_dir = dest_xkb_dir / "types"
         types_dir.mkdir(parents=True, exist_ok=True)
 
-        krl_types_path = types_dir / "colemak_krl"
-        krl_types_path.write_text(render_types_colemak_krl(), encoding="utf-8")
-        written.append(krl_types_path)
+        hangul_types_path = types_dir / "colemak_hangul"
+        hangul_types_path.write_text(render_types_colemak_hangul(), encoding="utf-8")
+        written.append(hangul_types_path)
 
         complete_types_path = types_dir / "complete"
         complete_types_path.write_text(render_types_complete(), encoding="utf-8")

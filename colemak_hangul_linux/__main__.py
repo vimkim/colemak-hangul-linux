@@ -1,4 +1,4 @@
-"""Module entrypoint for `python -m colemak_krl`."""
+"""Module entrypoint for `python -m colemak_hangul_linux`."""
 
 from __future__ import annotations
 

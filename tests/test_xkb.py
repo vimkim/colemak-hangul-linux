@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from colemak_krl.spec import load_spec
-from colemak_krl.verify import verify_xkb_dir
-from colemak_krl.xkb import render_symbols, write_xkb_tree
+from colemak_hangul_linux.spec import load_spec
+from colemak_hangul_linux.verify import verify_xkb_dir
+from colemak_hangul_linux.xkb import render_symbols, write_xkb_tree
 
 
 class XkbTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class XkbTests(unittest.TestCase):
             xkb_dir = Path(tmp) / "xkb"
             written = write_xkb_tree(xkb_dir, self.spec)
             rel_paths = sorted(p.relative_to(xkb_dir).as_posix() for p in written)
-            self.assertEqual(rel_paths, ["rules/evdev.xml", "symbols/colemak_krl"])
+            self.assertEqual(rel_paths, ["rules/evdev.xml", "symbols/colemak_hangul"])
             self.assertFalse((xkb_dir / "types").exists())
 
             results = verify_xkb_dir(xkb_dir, ctrl_preserve=False, spec=self.spec)
@@ -40,14 +40,14 @@ class XkbTests(unittest.TestCase):
                 rel_paths,
                 [
                     "rules/evdev.xml",
-                    "symbols/colemak_krl",
-                    "types/colemak_krl",
+                    "symbols/colemak_hangul",
+                    "types/colemak_hangul",
                     "types/complete",
                 ],
             )
             complete_txt = (xkb_dir / "types" / "complete").read_text(encoding="utf-8")
             self.assertNotIn('include "complete"', complete_txt)
-            self.assertIn('include "colemak_krl"', complete_txt)
+            self.assertIn('include "colemak_hangul"', complete_txt)
 
             results = verify_xkb_dir(xkb_dir, ctrl_preserve=True, spec=self.spec)
             self.assertEqual(len(results), 4)

@@ -1,4 +1,4 @@
-"""Headless libxkbcommon + xkbcomp verifier for all four colemak-krl variants."""
+"""Headless libxkbcommon + xkbcomp verifier for all four colemak-hangul-linux variants."""
 
 from __future__ import annotations
 
@@ -140,7 +140,7 @@ def _verify_xkbcomp(xkb_dir: Path, variant: str, ctrl_preserve: bool) -> bool:
     if not xkbcomp:
         return False
     keymap_src = render_full_keymap(variant=variant, ctrl_preserve=ctrl_preserve)
-    with tempfile.TemporaryDirectory(prefix="colemak-krl-xkbcomp-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="colemak-hangul-linux-xkbcomp-") as tmp:
         out_xkm = Path(tmp) / f"{variant}.xkm"
         proc = subprocess.run(
             [xkbcomp, f"-I{xkb_dir}", "-w", "0", "-", str(out_xkm)],
@@ -166,7 +166,7 @@ def _verify_variant(
     names = _RuleNames(
         rules=b"evdev",
         model=b"pc104",
-        layout=b"colemak_krl",
+        layout=b"colemak_hangul",
         variant=variant.encode("ascii"),
         options=b"",
     )
@@ -354,7 +354,7 @@ def verify_xkb_dir(
     lib = load_libxkbcommon()
 
     if xkb_dir is None:
-        with tempfile.TemporaryDirectory(prefix="colemak-krl-verify-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="colemak-hangul-linux-verify-") as tmp:
             tmp_xkb = Path(tmp) / "xkb"
             write_xkb_tree(tmp_xkb, loaded_spec, ctrl_preserve=ctrl_preserve)
             return _verify_dir_inner(lib, tmp_xkb, loaded_spec, ctrl_preserve=ctrl_preserve)

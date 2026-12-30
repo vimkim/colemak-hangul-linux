@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import unittest
 
-from colemak_krl import VARIANTS, resolve_variant
-from colemak_krl.spec import PRINTABLE_ASCII, load_spec
-from colemak_krl.xkb import CHAR_TO_KEYSYM, W3C_TO_XKB
+from colemak_hangul_linux import VARIANTS, resolve_variant
+from colemak_hangul_linux.spec import PRINTABLE_ASCII, load_spec
+from colemak_hangul_linux.xkb import CHAR_TO_KEYSYM, W3C_TO_XKB
 
 
 class SpecTests(unittest.TestCase):

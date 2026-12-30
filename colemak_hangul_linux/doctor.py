@@ -1,4 +1,4 @@
-"""Environment diagnostics for colemak-krl (KDE Plasma, GNOME, Hyprland, fcitx5, kime)."""
+"""Environment diagnostics for colemak-hangul-linux (KDE Plasma, GNOME, Hyprland, fcitx5, kime)."""
 
 from __future__ import annotations
 
@@ -109,17 +109,17 @@ def run_doctor(config_home: Path | None = None) -> dict[str, object]:
         )
     elif "gnome" in desktop.lower():
         notes.append(
-            "GNOME Wayland: add the colemak_krl layout in GNOME Settings or use fcitx5 as the active IM."
+            "GNOME Wayland: add the colemak_hangul layout in GNOME Settings or use fcitx5 as the active IM."
         )
     elif "hyprland" in desktop.lower():
         notes.append(
-            "Hyprland: set `input { kb_layout = colemak_krl; kb_variant = colemakp }` in hyprland.conf and start `exec-once = fcitx5 -d` (or `kime`)."
+            "Hyprland: set `input { kb_layout = colemak_hangul; kb_variant = colemakp }` in hyprland.conf and start `exec-once = fcitx5 -d` (or `kime`)."
         )
 
-    xkb_symbols = cfg_home / "xkb" / "symbols" / "colemak_krl"
+    xkb_symbols = cfg_home / "xkb" / "symbols" / "colemak_hangul"
     xkb_live_status = "not_installed"
     if xkb_symbols.exists():
-        ctrl_preserve = (cfg_home / "xkb" / "types" / "colemak_krl").exists()
+        ctrl_preserve = (cfg_home / "xkb" / "types" / "colemak_hangul").exists()
         try:
             verify_xkb_dir(cfg_home / "xkb", ctrl_preserve=ctrl_preserve)
             xkb_live_status = f"ok (ctrl_preserve={ctrl_preserve})"

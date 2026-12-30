@@ -1,4 +1,4 @@
-"""Subprocess CLI integration tests for bin/colemak-krl."""
+"""Subprocess CLI integration tests for bin/colemak-hangul-linux."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BIN = ROOT / "bin" / "colemak-krl"
+BIN = ROOT / "bin" / "colemak-hangul-linux"
 
 
 class CliTests(unittest.TestCase):
@@ -36,7 +36,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "out"
             self._run("generate", "--out", str(out_dir), "--variant", "colemakp", "--ime", "both")
-            self.assertTrue((out_dir / "xkb" / "symbols" / "colemak_krl").exists())
+            self.assertTrue((out_dir / "xkb" / "symbols" / "colemak_hangul").exists())
             self.assertFalse((out_dir / "xkb" / "types").exists())
             self.assertTrue((out_dir / "fcitx5" / "profile").exists())
             self.assertTrue((out_dir / "kime" / "config.yaml").exists())
@@ -66,7 +66,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(report["warnings"], [])
 
             self._run("uninstall", "--ime", "all", "--config-home", str(cfg), "--state-home", str(st))
-            self.assertFalse((cfg / "xkb" / "symbols" / "colemak_krl").exists())
+            self.assertFalse((cfg / "xkb" / "symbols" / "colemak_hangul").exists())
 
 
 if __name__ == "__main__":

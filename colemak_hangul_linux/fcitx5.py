@@ -9,9 +9,9 @@ from .xkb import MANAGED_MARKER
 
 
 def render_profile(variant: str = "colemakp") -> str:
-    """Render ~/.config/fcitx5/profile keeping OS XKB on colemak_krl and Hangul virtual Layout=us."""
+    """Render ~/.config/fcitx5/profile keeping OS XKB on colemak_hangul and Hangul virtual Layout=us."""
     canonical = resolve_variant(variant)
-    layout_id = f"colemak_krl-{canonical}"
+    layout_id = f"colemak_hangul-{canonical}"
     return f"""# {MANAGED_MARKER}
 [Groups/0]
 # Group Name

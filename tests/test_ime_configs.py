@@ -6,16 +6,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from colemak_krl import fcitx5, kime
-from colemak_krl.installer import install_configs, uninstall_configs
+from colemak_hangul_linux import fcitx5, kime
+from colemak_hangul_linux.installer import install_configs, uninstall_configs
 
 
 class ImeConfigAndInstallerTests(unittest.TestCase):
     def test_fcitx5_profile_config_and_hangul_invariants(self) -> None:
         profile = fcitx5.render_profile("colemakp")
-        self.assertIn("Default Layout=colemak_krl-colemakp", profile)
-        self.assertIn("DefaultIM=keyboard-colemak_krl-colemakp", profile)
-        self.assertIn("Name=keyboard-colemak_krl-colemakp", profile)
+        self.assertIn("Default Layout=colemak_hangul-colemakp", profile)
+        self.assertIn("DefaultIM=keyboard-colemak_hangul-colemakp", profile)
+        self.assertIn("Name=keyboard-colemak_hangul-colemakp", profile)
         self.assertIn("Name=hangul\n# Layout\nLayout=us", profile)
         self.assertNotIn("Items/2", profile)
 
@@ -62,8 +62,8 @@ class ImeConfigAndInstallerTests(unittest.TestCase):
             self.assertFalse(res1["dry_run"])
             self.assertEqual(len(res1["backups"]), 2)  # type: ignore[arg-type]
             self.assertTrue((cfg_home / "xkb" / "types" / "complete").exists())
-            self.assertTrue((cfg_home / "xkb" / "types" / "colemak_krl").exists())
-            self.assertIn("Default Layout=colemak_krl-colemakp", (cfg_home / "fcitx5" / "profile").read_text())
+            self.assertTrue((cfg_home / "xkb" / "types" / "colemak_hangul").exists())
+            self.assertIn("Default Layout=colemak_hangul-colemakp", (cfg_home / "fcitx5" / "profile").read_text())
 
             # 2. Switch back to default standard XKB: stale types/* must be removed cleanly
             res2 = install_configs(
@@ -75,9 +75,9 @@ class ImeConfigAndInstallerTests(unittest.TestCase):
             )
             self.assertEqual(len(res2["removed_stale"]), 2)  # type: ignore[arg-type]
             self.assertFalse((cfg_home / "xkb" / "types" / "complete").exists())
-            self.assertFalse((cfg_home / "xkb" / "types" / "colemak_krl").exists())
+            self.assertFalse((cfg_home / "xkb" / "types" / "colemak_hangul").exists())
             self.assertIn(
-                "Default Layout=colemak_krl-colemakp_caps_bksp",
+                "Default Layout=colemak_hangul-colemakp_caps_bksp",
                 (cfg_home / "fcitx5" / "profile").read_text(),
             )
 
@@ -86,7 +86,7 @@ class ImeConfigAndInstallerTests(unittest.TestCase):
             self.assertEqual(len(ures["restored"]), 2)  # type: ignore[arg-type]
             self.assertEqual((cfg_home / "fcitx5" / "profile").read_text(), "USER PROFILE\n")
             self.assertEqual((cfg_home / "kime" / "config.yaml").read_text(), "user: true\n")
-            self.assertFalse((cfg_home / "xkb" / "symbols" / "colemak_krl").exists())
+            self.assertFalse((cfg_home / "xkb" / "symbols" / "colemak_hangul").exists())
             self.assertFalse((cfg_home / "fcitx5" / "conf" / "hangul.conf").exists())
 
 

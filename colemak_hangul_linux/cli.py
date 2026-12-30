@@ -1,4 +1,4 @@
-"""Command-line interface for colemak-krl."""
+"""Command-line interface for colemak-hangul-linux."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def _cmd_keymap(args: argparse.Namespace) -> int:
         print(json.dumps(payload, indent=2))
         return 0
 
-    print(f"colemak-krl keymap (spec v{spec.version}, profile={args.profile}, keys={len(spec.keys)})")
+    print(f"colemak-hangul-linux keymap (spec v{spec.version}, profile={args.profile}, keys={len(spec.keys)})")
     print(f"{'Code':<14} {'XKB':<8} {'KC':>3}  {'Base':^4} {'Shift':^5}  {'Origin'}")
     print("-" * 54)
     for key in spec.keys:
@@ -56,7 +56,7 @@ def _cmd_generate(args: argparse.Namespace) -> int:
         written.extend(write_kime_tree(out_dir / "kime", esc_to_latin=args.esc_to_latin))
 
     print(
-        f"Generated colemak-krl artifacts (variant={canonical}, ime={args.ime}, "
+        f"Generated colemak-hangul-linux artifacts (variant={canonical}, ime={args.ime}, "
         f"ctrl_preserve={args.ctrl_preserve}) in {out_dir}:"
     )
     for path in written:
@@ -90,7 +90,7 @@ def _cmd_install(args: argparse.Namespace) -> int:
     )
     prefix = "[DRY-RUN] " if result["dry_run"] else ""
     print(
-        f"{prefix}Installed colemak-krl variant={result['variant']} ime={result['ime']} "
+        f"{prefix}Installed colemak-hangul-linux variant={result['variant']} ime={result['ime']} "
         f"ctrl_preserve={result['ctrl_preserve']}"
     )
     for path in result["written"]:  # type: ignore[attr-defined]
@@ -114,7 +114,7 @@ def _cmd_uninstall(args: argparse.Namespace) -> int:
         dry_run=args.dry_run,
     )
     prefix = "[DRY-RUN] " if result["dry_run"] else ""
-    print(f"{prefix}Uninstalled colemak-krl target={result['ime']}")
+    print(f"{prefix}Uninstalled colemak-hangul-linux target={result['ime']}")
     for path in result["removed"]:  # type: ignore[attr-defined]
         print(f"  removed: {path}")
     for path in result["restored"]:  # type: ignore[attr-defined]
@@ -128,7 +128,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
         print(json.dumps(report, indent=2))
         return 0
 
-    print(f"colemak-krl doctor (v{__version__})")
+    print(f"colemak-hangul-linux doctor (v{__version__})")
     print(f"  Session:       {report['session_type']} (desktop={report['desktop']})")
     print(f"  Config home:   {report['config_home']}")
     print(f"  libxkbcommon:  {'ok' if report['libxkbcommon_ok'] else 'MISSING'}")
@@ -151,9 +151,9 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build argument parser for colemak-krl."""
+    """Build argument parser for colemak-hangul-linux."""
     parser = argparse.ArgumentParser(
-        prog="colemak-krl",
+        prog="colemak-hangul-linux",
         description="Linux XKB + fcitx5/kime generator, verifier, and installer for colemakp.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

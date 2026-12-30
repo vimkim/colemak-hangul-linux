@@ -8,7 +8,7 @@ from .xkb import MANAGED_MARKER
 
 
 def render_config(esc_to_latin: bool = False) -> str:
-    """Render ~/.config/kime/config.yaml for XKB colemak_krl passthrough + Dubeolsik."""
+    """Render ~/.config/kime/config.yaml for XKB colemak_hangul passthrough + Dubeolsik."""
     esc_block = ""
     if esc_to_latin:
         esc_block = """    Esc:
@@ -16,7 +16,7 @@ def render_config(esc_to_latin: bool = False) -> str:
       result: Bypass
 """
     return f"""# {MANAGED_MARKER}
-# Requires OS/compositor XKB layout set to colemak_krl (<RALT> mapped to Hangul).
+# Requires OS/compositor XKB layout set to colemak_hangul (<RALT> mapped to Hangul).
 # Note: kime-wayland uses zwp_input_method_v2 and is not supported natively on GNOME Mutter.
 daemon:
   modules:
