@@ -2,14 +2,14 @@
   "schema_version": 1,
   "diagram_type": "dataflow",
   "meta": {
-    "title": "Colemak KRL pipeline",
+    "title": "colemak-hangul-linux pipeline",
     "locale": "en",
     "output": ".archify/readme/how-it-works.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/vimkim/colemak-krl",
+      "url": "https://github.com/vimkim/colemak-hangul-linux",
       "provider": "github",
-      "revision": "bb26ea702cf0fb6381bad5131bc29fdc7948a0f0"
+      "revision": "bfee4bf3977f08acc9e8021ee2eb9091966004d8"
     }
   },
   "stages": [
@@ -26,8 +26,8 @@
       "sublabel": "47 ANSI-104 keys",
       "stage": 0,
       "sources": [
-        { "path": "colemak_krl/spec.py", "line": 73, "end_line": 104, "label": "load_spec" },
-        { "path": "colemak_krl/spec.py", "line": 106, "end_line": 148, "label": "validate_spec" }
+        { "path": "colemak_hangul_linux/spec.py", "line": 73, "end_line": 104, "label": "load_spec" },
+        { "path": "colemak_hangul_linux/spec.py", "line": 106, "end_line": 148, "label": "validate_spec" }
       ]
     },
     {
@@ -37,8 +37,8 @@
       "sublabel": "4 variants, no AltGr",
       "stage": 1,
       "sources": [
-        { "path": "colemak_krl/xkb.py", "line": 195, "end_line": 212, "label": "render_symbols" },
-        { "path": "colemak_krl/xkb.py", "line": 316, "end_line": 342, "label": "write_xkb_tree" }
+        { "path": "colemak_hangul_linux/xkb.py", "line": 195, "end_line": 212, "label": "render_symbols" },
+        { "path": "colemak_hangul_linux/xkb.py", "line": 316, "end_line": 342, "label": "write_xkb_tree" }
       ]
     },
     {
@@ -48,8 +48,8 @@
       "sublabel": "virtual Layout=us",
       "stage": 1,
       "sources": [
-        { "path": "colemak_krl/fcitx5.py", "line": 11, "end_line": 38, "label": "render_profile" },
-        { "path": "colemak_krl/fcitx5.py", "line": 41, "end_line": 91, "label": "render_config" }
+        { "path": "colemak_hangul_linux/fcitx5.py", "line": 11, "end_line": 38, "label": "render_profile" },
+        { "path": "colemak_hangul_linux/fcitx5.py", "line": 41, "end_line": 91, "label": "render_config" }
       ]
     },
     {
@@ -59,7 +59,7 @@
       "sublabel": "direct XKB + dubeolsik",
       "stage": 1,
       "sources": [
-        { "path": "colemak_krl/kime.py", "line": 10, "end_line": 76, "label": "render_config" }
+        { "path": "colemak_hangul_linux/kime.py", "line": 10, "end_line": 76, "label": "render_config" }
       ]
     },
     {
@@ -69,8 +69,8 @@
       "sublabel": "libxkbcommon + xkbcomp",
       "stage": 2,
       "sources": [
-        { "path": "colemak_krl/verify.py", "line": 158, "end_line": 343, "label": "_verify_variant" },
-        { "path": "colemak_krl/verify.py", "line": 346, "end_line": 361, "label": "verify_xkb_dir" }
+        { "path": "colemak_hangul_linux/verify.py", "line": 158, "end_line": 343, "label": "_verify_variant" },
+        { "path": "colemak_hangul_linux/verify.py", "line": 346, "end_line": 361, "label": "verify_xkb_dir" }
       ]
     },
     {
@@ -80,8 +80,8 @@
       "sublabel": "backup + manifest",
       "stage": 2,
       "sources": [
-        { "path": "colemak_krl/installer.py", "line": 189, "end_line": 290, "label": "install_configs" },
-        { "path": "colemak_krl/installer.py", "line": 293, "end_line": 356, "label": "uninstall_configs" }
+        { "path": "colemak_hangul_linux/installer.py", "line": 189, "end_line": 290, "label": "install_configs" },
+        { "path": "colemak_hangul_linux/installer.py", "line": 293, "end_line": 356, "label": "uninstall_configs" }
       ]
     },
     {
@@ -91,7 +91,7 @@
       "sublabel": "symbols + evdev.xml",
       "stage": 3,
       "sources": [
-        { "path": "colemak_krl/xkb.py", "line": 316, "end_line": 342, "label": "write_xkb_tree" }
+        { "path": "colemak_hangul_linux/xkb.py", "line": 316, "end_line": 342, "label": "write_xkb_tree" }
       ]
     },
     {
@@ -101,8 +101,8 @@
       "sublabel": "KDE, GNOME, Hyprland",
       "stage": 3,
       "sources": [
-        { "path": "colemak_krl/fcitx5.py", "line": 105, "end_line": 120, "label": "write_fcitx5_tree" },
-        { "path": "colemak_krl/kime.py", "line": 79, "end_line": 84, "label": "write_kime_tree" }
+        { "path": "colemak_hangul_linux/fcitx5.py", "line": 105, "end_line": 120, "label": "write_fcitx5_tree" },
+        { "path": "colemak_hangul_linux/kime.py", "line": 79, "end_line": 84, "label": "write_kime_tree" }
       ]
     },
     {
@@ -112,8 +112,8 @@
       "sublabel": "rollback backups",
       "stage": 3,
       "sources": [
-        { "path": "colemak_krl/installer.py", "line": 51, "end_line": 69, "label": "manifest" },
-        { "path": "colemak_krl/installer.py", "line": 99, "end_line": 120, "label": "_backup_if_needed" }
+        { "path": "colemak_hangul_linux/installer.py", "line": 51, "end_line": 69, "label": "manifest" },
+        { "path": "colemak_hangul_linux/installer.py", "line": 99, "end_line": 120, "label": "_backup_if_needed" }
       ]
     }
   ],
@@ -125,7 +125,7 @@
       "label": "47-key JSON",
       "variant": "emphasis",
       "citations": [
-        { "path": "colemak_krl/xkb.py", "line": 195, "end_line": 212 }
+        { "path": "colemak_hangul_linux/xkb.py", "line": 195, "end_line": 212 }
       ]
     },
     {
@@ -135,7 +135,7 @@
       "label": "variant name",
       "variant": "default",
       "citations": [
-        { "path": "colemak_krl/fcitx5.py", "line": 11, "end_line": 20 }
+        { "path": "colemak_hangul_linux/fcitx5.py", "line": 11, "end_line": 20 }
       ]
     },
     {
@@ -145,7 +145,7 @@
       "label": "toggle policy",
       "variant": "default",
       "citations": [
-        { "path": "colemak_krl/kime.py", "line": 10, "end_line": 42 }
+        { "path": "colemak_hangul_linux/kime.py", "line": 10, "end_line": 42 }
       ]
     },
     {
@@ -155,7 +155,7 @@
       "label": "4 XKB variants",
       "variant": "security",
       "citations": [
-        { "path": "colemak_krl/verify.py", "line": 346, "end_line": 361 }
+        { "path": "colemak_hangul_linux/verify.py", "line": 346, "end_line": 361 }
       ]
     },
     {
@@ -165,7 +165,7 @@
       "label": "symbols + evdev.xml",
       "variant": "emphasis",
       "citations": [
-        { "path": "colemak_krl/installer.py", "line": 265, "end_line": 270 }
+        { "path": "colemak_hangul_linux/installer.py", "line": 265, "end_line": 270 }
       ]
     },
     {
@@ -175,7 +175,7 @@
       "label": "profile + config",
       "variant": "default",
       "citations": [
-        { "path": "colemak_krl/installer.py", "line": 267, "end_line": 268 }
+        { "path": "colemak_hangul_linux/installer.py", "line": 267, "end_line": 268 }
       ]
     },
     {
@@ -185,7 +185,7 @@
       "label": "config.yaml",
       "variant": "default",
       "citations": [
-        { "path": "colemak_krl/installer.py", "line": 269, "end_line": 270 }
+        { "path": "colemak_hangul_linux/installer.py", "line": 269, "end_line": 270 }
       ]
     },
     {
@@ -195,7 +195,7 @@
       "label": "standard XKB",
       "variant": "emphasis",
       "citations": [
-        { "path": "colemak_krl/xkb.py", "line": 316, "end_line": 342 }
+        { "path": "colemak_hangul_linux/xkb.py", "line": 316, "end_line": 342 }
       ]
     },
     {
@@ -205,7 +205,7 @@
       "label": "IME configs",
       "variant": "default",
       "citations": [
-        { "path": "colemak_krl/installer.py", "line": 267, "end_line": 270 }
+        { "path": "colemak_hangul_linux/installer.py", "line": 267, "end_line": 270 }
       ]
     },
     {
@@ -215,7 +215,7 @@
       "label": "pre-edit backup",
       "variant": "security",
       "citations": [
-        { "path": "colemak_krl/installer.py", "line": 250, "end_line": 273 }
+        { "path": "colemak_hangul_linux/installer.py", "line": 250, "end_line": 273 }
       ]
     }
   ],
@@ -233,7 +233,7 @@
       "dot": "cyan",
       "title": "Hangul Composition Guards",
       "items": [
-        "fcitx5 keeps Default Layout on colemak_krl and sets Layout=us only on hangul",
+        "fcitx5 keeps Default Layout on colemak_hangul and sets Layout=us only on hangul",
         "Clears AltTriggerKeys and sets WordCommit=False to prevent split syllables",
         "kime sets preferred_direct: true and reads hardware keycodes for Dubeolsik"
       ]
