@@ -40,6 +40,7 @@ class CliTests(unittest.TestCase):
             self.assertFalse((out_dir / "xkb" / "types").exists())
             self.assertTrue((out_dir / "fcitx5" / "profile").exists())
             self.assertTrue((out_dir / "kime" / "config.yaml").exists())
+            self.assertTrue((out_dir / "kime" / "layouts" / "dubeolsik_colemakp.yaml").exists())
 
             verify_proc = self._run("verify", "--xkb-dir", str(out_dir / "xkb"))
             self.assertIn("OK colemakp", verify_proc.stdout)

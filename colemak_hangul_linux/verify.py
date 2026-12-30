@@ -10,7 +10,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import VARIANT_METADATA, VARIANTS
+from . import HANGUL_XKB_METADATA, HANGUL_XKB_VARIANTS, VARIANT_METADATA, VARIANTS
 from .spec import ColemakSpec, load_spec
 from .xkb import (
     SPECIAL_KEYCODES,
@@ -175,7 +175,8 @@ def _verify_variant(
         raise AssertionError(f"Failed to compile XKB keymap for variant={variant!r} in {xkb_dir}")
 
     try:
-        meta = VARIANT_METADATA[variant]
+        is_hangul_base = variant in HANGUL_XKB_VARIANTS
+        meta = HANGUL_XKB_METADATA[variant] if is_hangul_base else VARIANT_METADATA[variant]
         profile = str(meta["profile"])
         caps_bksp = bool(meta["capslock_as_backspace"])
 
@@ -190,7 +191,14 @@ def _verify_variant(
             # 1 & 2: 47 ANSI-104 keys (base, shift, CapsLock)
             for key in spec.keys:
                 _, kc = W3C_TO_XKB[key.code]
-                pair = key.pair_for(profile)
+                if is_hangul_base:
+                    pair = (
+                        key.pair_for("colemakp")
+                        if key.origin == "colemakp_swap"
+                        else key.pair_for("qwerty")
+                    )
+                else:
+                    pair = key.pair_for(profile)
                 expected_base = keysym_for_char(pair.base)
                 expected_shift = keysym_for_char(pair.shift)
 
@@ -216,6 +224,8 @@ def _verify_variant(
                 if key.origin != "colemak":
                     continue
                 colemak_shortcuts += 1
+                if is_hangul_base:
+                    continue
                 _, kc = W3C_TO_XKB[key.code]
                 expected_sym = keysym_for_char(key.colemak.base)
                 for mod_name, mod_bit in (("Ctrl", ctrl_bit), ("Alt", mod1_bit)):
@@ -379,7 +389,7 @@ def _verify_dir_inner(
 
         return [
             _verify_variant(lib, ctx, xkb_dir, spec, variant, ctrl_preserve)
-            for variant in VARIANTS
+            for variant in (*VARIANTS, *HANGUL_XKB_VARIANTS)
         ]
     finally:
         lib.xkb_context_unref(ctx)

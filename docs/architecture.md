@@ -39,12 +39,12 @@ flowchart LR
 ### 2.2 IME 레이어: 두벌식 물리 위치 + Colemak 단축키 공존
 
 - **`fcitx5` ([`colemak_hangul_linux/fcitx5.py`](../colemak_hangul_linux/fcitx5.py))**:
-  - `profile`에서 OS 기본 레이아웃(`Default Layout`)과 `Items/0`은 `colemak_hangul-<variant>`로 고정하고, `Items/1`(`hangul`)에만 가상 `Layout=us`를 지정합니다.
-  - 덕분에 영문 입력과 `Ctrl+T`/`Alt+T` 같은 단축키는 OS XKB(Colemak) 기준을 유지하고, `fcitx5-hangul`의 자모 조합만 가상 `us` 레이아웃을 기준으로 표준 두벌식 위치에 매핑됩니다.
+  - `profile`에서 OS 기본 레이아웃(`Default Layout`)과 `Items/0`은 `colemak_hangul-<variant>`로 고정하고, `Items/1`(`hangul`)에는 `colemakp` 변형 시 `colemak_hangul-hangul_colemakp`(또는 `hangul_colemakp_caps_bksp`)를, 비-`p` `colemak` 변형 시 `us`를 지정합니다.
+  - 덕분에 영문 입력과 `Ctrl+T`/`Alt+T` 같은 단축키는 OS XKB(Colemak) 기준을 유지하고, `fcitx5-hangul`의 자모 조합은 표준 두벌식 위치에 매핑되면서도 `colemakp` 변형에서는 13개 숫자/괄호 키(`` `1234567890 `` + `[ ]`)가 영문과 동일하게 Shift 반전됩니다.
   - `config`에서는 `[Hotkey/TriggerKeys]`를 `0=Hangul`로 두고 `[Hotkey/AltTriggerKeys]`를 비워 단독 `Shift` 오동작을 막으며, `conf/hangul.conf`에서는 `WordCommit=False`로 설정해 `살았다` 같은 쌍자음 입력 시 `살아ㅆ다`로 쪼개지는 문제를 방지합니다.
 - **`kime` ([`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py))**:
   - `engine.latin.preferred_direct: true`로 영문 입력을 XKB에 그대로 통과시킵니다.
-  - 한글 모드에서는 XKB 심볼 대신 하드웨어 키코드를 직접 읽어 `hangul.layout: dubeolsik`으로 조합합니다(`word_commit: false`, `ComposeChoseongSsang`, `TreatJongseongAsChoseong` 활성화).
+  - 한글 모드에서는 XKB 심볼 대신 하드웨어 키코드를 직접 읽어 조합합니다(`word_commit: false`, `ComposeChoseongSsang`, `TreatJongseongAsChoseong` 활성화). `colemakp` 변형에서는 `layouts/dubeolsik_colemakp.yaml`을 생성해 `hangul.layout: dubeolsik_colemakp`로 13개 `colemakp_swap` 키의 Shift 반전을 맞추고, 비-`p` `colemak` 변형에서는 기본 `dubeolsik`을 사용합니다.
 
 ### 2.3 헤드리스 검증 및 안전한 XDG 설치 ([`verify.py`](../colemak_hangul_linux/verify.py), [`installer.py`](../colemak_hangul_linux/installer.py))
 

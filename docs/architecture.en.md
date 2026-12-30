@@ -39,12 +39,12 @@ flowchart LR
 ### 2.2 IME Layer: Physical Dubeolsik + Colemak Shortcuts
 
 - **`fcitx5` ([`colemak_hangul_linux/fcitx5.py`](../colemak_hangul_linux/fcitx5.py))**:
-  - `profile` keeps the OS `Default Layout` and `Items/0` pinned to `colemak_hangul-<variant>`, while setting virtual `Layout=us` only on `Items/1` (`hangul`).
-  - As a result, Latin input and shortcuts (`Ctrl+T`, `Alt+T`) follow the OS XKB layout (Colemak), whereas `fcitx5-hangul` composes Dubeolsik against virtual `us` positions.
+  - `profile` keeps the OS `Default Layout` and `Items/0` pinned to `colemak_hangul-<variant>`, while setting `Items/1` (`hangul`) to `colemak_hangul-hangul_colemakp` (or `hangul_colemakp_caps_bksp`) for `colemakp` variants and `us` for non-`p` `colemak` variants.
+  - As a result, Latin input and shortcuts (`Ctrl+T`, `Alt+T`) follow the OS XKB layout (Colemak), `fcitx5-hangul` composes Dubeolsik on standard physical positions, and the 13 `colemakp_swap` keys (`` `1234567890 `` and `[ ]`) stay Shift-inverted in Hangul mode for `colemakp` variants.
   - `config` sets `[Hotkey/TriggerKeys]` to `0=Hangul` and clears `[Hotkey/AltTriggerKeys]` (preventing bare `Shift` interference), while `conf/hangul.conf` sets `WordCommit=False` to prevent twin-jamo syllable splits such as `살아ㅆ다`.
 - **`kime` ([`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py))**:
   - `engine.latin.preferred_direct: true` passes XKB output directly in Latin mode.
-  - In Hangul mode, `kime` reads hardware evdev keycodes directly for `hangul.layout: dubeolsik` (`word_commit: false`, `ComposeChoseongSsang`, `TreatJongseongAsChoseong`).
+  - In Hangul mode, `kime` reads hardware evdev keycodes directly (`word_commit: false`, `ComposeChoseongSsang`, `TreatJongseongAsChoseong`). For `colemakp` variants it generates `layouts/dubeolsik_colemakp.yaml` (`hangul.layout: dubeolsik_colemakp`) to match the 13 `colemakp_swap` Shift inversions; non-`p` `colemak` variants keep built-in `dubeolsik`.
 
 ### 2.3 Headless Verification and Safe XDG Installation ([`verify.py`](../colemak_hangul_linux/verify.py), [`installer.py`](../colemak_hangul_linux/installer.py))
 

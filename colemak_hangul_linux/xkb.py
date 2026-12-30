@@ -4,7 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import VARIANT_METADATA, VARIANTS, resolve_variant
+from . import (
+    HANGUL_XKB_METADATA,
+    HANGUL_XKB_VARIANTS,
+    VARIANT_METADATA,
+    VARIANTS,
+    resolve_variant,
+)
 from .spec import ColemakSpec, KeySpec
 
 MANAGED_MARKER = "Managed by colemak-hangul-linux"
@@ -192,8 +198,71 @@ def _render_variant_block(
     return lines
 
 
+def _render_hangul_variant_block(
+    spec: ColemakSpec,
+    hangul_variant: str,
+    ctrl_preserve: bool,
+) -> list[str]:
+    meta = HANGUL_XKB_METADATA[hangul_variant]
+    caps_bksp = bool(meta["capslock_as_backspace"])
+    description = str(meta["xkb_description"])
+
+    lines = [
+        "partial alphanumeric_keys",
+        f'xkb_symbols "{hangul_variant}" {{',
+        '    include "us(basic)"',
+        f'    name[Group1] = "{description}";',
+        "",
+        "    // Invert only the 13 colemakp_swap keys (`1234567890 and [ ]) so Hangul matches English.",
+    ]
+
+    for key in spec.keys:
+        if key.origin != "colemakp_swap":
+            continue
+        xkb_name, _ = W3C_TO_XKB[key.code]
+        pair = key.pair_for("colemakp")
+        base_sym = keysym_for_char(pair.base)
+        shift_sym = keysym_for_char(pair.shift)
+        key_type = "COLEMAKP_SWAP" if ctrl_preserve else "TWO_LEVEL"
+        lines.append(
+            f'    key {xkb_name:<6} {{ type[Group1] = "{key_type}", '
+            f'[ {base_sym:<12}, {shift_sym:<12} ] }};'
+        )
+
+    lines.extend(
+        [
+            "",
+            "    // Omit AltGr so Right Alt acts cleanly as Hangul toggle (spec altgr=null).",
+            "    replace key <RALT> {",
+            '        type[Group1] = "ONE_LEVEL",',
+            "        symbols[Group1] = [ Hangul ]",
+            "    };",
+            "    key <HNGL> {",
+            '        type[Group1] = "ONE_LEVEL",',
+            "        symbols[Group1] = [ Hangul ]",
+            "    };",
+        ]
+    )
+
+    if caps_bksp:
+        lines.extend(
+            [
+                "",
+                "    // CapsLock -> BackSpace; Shift+CapsLock toggles Lock via explicit LockMods.",
+                "    replace key <CAPS> {",
+                '        type[Group1] = "TWO_LEVEL",',
+                "        symbols[Group1] = [ BackSpace, Caps_Lock ],",
+                "        actions[Group1] = [ NoAction(), LockMods(modifiers=Lock) ]",
+                "    };",
+            ]
+        )
+
+    lines.append("};")
+    return lines
+
+
 def render_symbols(spec: ColemakSpec, ctrl_preserve: bool = False) -> str:
-    """Render symbols/colemak_hangul containing all four colemak-hangul-linux variants."""
+    """Render symbols/colemak_hangul containing all four Latin variants and two Hangul base variants."""
     if len(W3C_TO_XKB) != 47:
         raise RuntimeError(f"Expected 47 W3C->XKB mappings, got {len(W3C_TO_XKB)}")
     for key in spec.keys:
@@ -207,6 +276,9 @@ def render_symbols(spec: ColemakSpec, ctrl_preserve: bool = False) -> str:
     ]
     for idx, variant in enumerate(VARIANTS):
         blocks.extend(_render_variant_block(spec, variant, ctrl_preserve, is_default=(idx == 0)))
+        blocks.append("")
+    for hangul_variant in HANGUL_XKB_VARIANTS:
+        blocks.extend(_render_hangul_variant_block(spec, hangul_variant, ctrl_preserve))
         blocks.append("")
     return "\n".join(blocks)
 
@@ -271,6 +343,18 @@ def render_evdev_xml() -> str:
           </configItem>
         </variant>"""
         )
+    for hangul_variant in HANGUL_XKB_VARIANTS:
+        desc = str(HANGUL_XKB_METADATA[hangul_variant]["xkb_description"])
+        short_label = str(HANGUL_XKB_METADATA[hangul_variant]["short_label"])
+        variant_nodes.append(
+            f"""        <variant>
+          <configItem>
+            <name>{hangul_variant}</name>
+            <shortDescription>{short_label}</shortDescription>
+            <description>{desc}</description>
+          </configItem>
+        </variant>"""
+        )
     variants_block = "\n".join(variant_nodes)
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!-- {MANAGED_MARKER} -->
@@ -300,7 +384,7 @@ def render_evdev_xml() -> str:
 
 def render_full_keymap(variant: str = "colemakp", ctrl_preserve: bool = False) -> str:
     """Render a standalone xkb_keymap wrapper for xkbcomp testing or direct loading."""
-    canonical = resolve_variant(variant)
+    canonical = variant if variant in HANGUL_XKB_VARIANTS else resolve_variant(variant)
     types_include = 'include "complete"' if not ctrl_preserve else 'include "complete+colemak_hangul"'
     return f"""// {MANAGED_MARKER}
 xkb_keymap {{

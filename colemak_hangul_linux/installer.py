@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import resolve_variant
+from . import hangul_xkb_variant_for, resolve_variant
 from .fcitx5 import write_fcitx5_tree
 from .kime import write_kime_tree
 from .spec import ColemakSpec, load_spec
@@ -183,6 +183,8 @@ def _planned_targets(plan: InstallPlan) -> list[tuple[Path, str]]:
     if plan.ime in ("kime", "both"):
         kdir = plan.config_home / "kime"
         targets.append((kdir / "config.yaml", "kime"))
+        if hangul_xkb_variant_for(plan.variant) is not None:
+            targets.append((kdir / "layouts" / "dubeolsik_colemakp.yaml", "kime"))
     return targets
 
 
@@ -269,12 +271,26 @@ def install_configs(
                 removed_stale.append(str(stale))
                 _cleanup_empty_parents(stale, cfg_home)
 
+    if ime in ("kime", "both") and hangul_xkb_variant_for(canonical_variant) is None:
+        stale_kime_layout = cfg_home / "kime" / "layouts" / "dubeolsik_colemakp.yaml"
+        removed, _ = _remove_stale_file(stale_kime_layout, manifest_files, dry_run=False)
+        if removed:
+            removed_stale.append(str(stale_kime_layout))
+            _cleanup_empty_parents(stale_kime_layout, cfg_home)
+
     written_paths: list[Path] = []
     written_paths.extend(write_xkb_tree(cfg_home / "xkb", loaded_spec, ctrl_preserve=ctrl_preserve))
     if ime in ("fcitx5", "both"):
         written_paths.extend(write_fcitx5_tree(cfg_home / "fcitx5", variant=canonical_variant))
     if ime in ("kime", "both"):
-        written_paths.extend(write_kime_tree(cfg_home / "kime", esc_to_latin=esc_to_latin))
+        written_paths.extend(
+            write_kime_tree(
+                cfg_home / "kime",
+                esc_to_latin=esc_to_latin,
+                variant=canonical_variant,
+                spec=loaded_spec,
+            )
+        )
 
     _save_manifest(st_home, manifest)
     return {
@@ -318,6 +334,7 @@ def uninstall_configs(
         (cfg_home / "fcitx5" / "config", "fcitx5"),
         (cfg_home / "fcitx5" / "conf" / "hangul.conf", "fcitx5"),
         (cfg_home / "kime" / "config.yaml", "kime"),
+        (cfg_home / "kime" / "layouts" / "dubeolsik_colemakp.yaml", "kime"),
     ]
 
     candidate_map: dict[str, str] = {str(p): comp for p, comp in known_candidates}

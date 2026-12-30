@@ -8,7 +8,7 @@ from pathlib import Path
 
 from colemak_hangul_linux.spec import load_spec
 from colemak_hangul_linux.verify import verify_xkb_dir
-from colemak_hangul_linux.xkb import render_symbols, write_xkb_tree
+from colemak_hangul_linux.xkb import render_evdev_xml, render_full_keymap, render_symbols, write_xkb_tree
 
 
 class XkbTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class XkbTests(unittest.TestCase):
             self.assertFalse((xkb_dir / "types").exists())
 
             results = verify_xkb_dir(xkb_dir, ctrl_preserve=False, spec=self.spec)
-            self.assertEqual(len(results), 4)
+            self.assertEqual(len(results), 6)
             for res in results:
                 self.assertFalse(res.ctrl_preserve)
                 self.assertEqual(res.keys_checked, 47)
@@ -50,7 +50,7 @@ class XkbTests(unittest.TestCase):
             self.assertIn('include "colemak_hangul"', complete_txt)
 
             results = verify_xkb_dir(xkb_dir, ctrl_preserve=True, spec=self.spec)
-            self.assertEqual(len(results), 4)
+            self.assertEqual(len(results), 6)
             for res in results:
                 self.assertTrue(res.ctrl_preserve)
                 self.assertEqual(res.keys_checked, 47)
@@ -65,6 +65,13 @@ class XkbTests(unittest.TestCase):
         self.assertNotIn("modifier_map None", symbols)
         self.assertIn('include "us(basic)"', symbols)
         self.assertIn("LockMods(modifiers=Lock)", symbols)
+        self.assertIn('xkb_symbols "hangul_colemakp"', symbols)
+        self.assertIn('xkb_symbols "hangul_colemakp_caps_bksp"', symbols)
+
+        xml = render_evdev_xml()
+        self.assertIn("<name>hangul_colemakp</name>", xml)
+        self.assertIn("<name>hangul_colemakp_caps_bksp</name>", xml)
+        self.assertIn("colemak_hangul(hangul_colemakp)", render_full_keymap("hangul_colemakp"))
 
 
 if __name__ == "__main__":

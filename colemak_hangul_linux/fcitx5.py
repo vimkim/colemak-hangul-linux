@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import resolve_variant
+from . import hangul_xkb_variant_for, resolve_variant
 from .xkb import MANAGED_MARKER
 
 
 def render_profile(variant: str = "colemakp") -> str:
-    """Render ~/.config/fcitx5/profile keeping OS XKB on colemak_hangul and Hangul virtual Layout=us."""
+    """Render ~/.config/fcitx5/profile keeping OS XKB on colemak_hangul and matching Hangul base layout."""
     canonical = resolve_variant(variant)
     layout_id = f"colemak_hangul-{canonical}"
+    hangul_variant = hangul_xkb_variant_for(canonical)
+    hangul_layout = f"colemak_hangul-{hangul_variant}" if hangul_variant else "us"
     return f"""# {MANAGED_MARKER}
 [Groups/0]
 # Group Name
@@ -31,7 +33,7 @@ Layout=
 # Name
 Name=hangul
 # Layout
-Layout=us
+Layout={hangul_layout}
 
 [GroupOrder]
 0=Default

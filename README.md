@@ -68,7 +68,7 @@ OK colemak_caps_bksp   ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 sw
 
 ### 단축키와 한글 조합
 
-- 영문과 한글 모드 모두에서 `Ctrl+T`나 `Alt+T`(물리 `KeyF`, Colemak `t`)를 누르면 `Ctrl+t`와 `Alt+t`가 그대로 전달됩니다. `fcitx5`는 디스플레이 서버를 `colemak_hangul-*`에 고정하고 `hangul` 항목에만 가상 `Layout=us`를 두며, `kime`은 `preferred_direct: true` 상태에서 하드웨어 키코드로 두벌식을 처리합니다. `fcitx5` 5.1.12 미만 구버전에서는 `customXkbState`의 `Alt` 전달 버그(`fcitx5-hangul#19`)가 있으므로 `uv run colemak-hangul-linux doctor`로 설치 버전을 확인합니다.
+- 영문과 한글 모드 모두에서 `Ctrl+T`나 `Alt+T`(물리 `KeyF`, Colemak `t`)를 누르면 `Ctrl+t`와 `Alt+t`가 그대로 전달됩니다. `fcitx5`는 디스플레이 서버를 `colemak_hangul-*`에 고정하고 `hangul` 항목에는 `colemakp` 변형 기준 13개 숫자/괄호 키(`` `1234567890 `` + `[ ]`)만 Shift 반전한 `colemak_hangul-hangul_colemakp`(또는 `hangul_colemakp_caps_bksp`) 가상 레이아웃을 둡니다(비-`p` `colemak` 변형은 `Layout=us`). `kime`은 `preferred_direct: true` 상태에서 하드웨어 키코드로 두벌식을 처리하며, `colemakp` 변형에서는 `layouts/dubeolsik_colemakp.yaml`을 생성해 한글 모드에서도 같은 13개 키의 Shift 반전을 유지합니다. `fcitx5` 5.1.12 미만 구버전에서는 `customXkbState`의 `Alt` 전달 버그(`fcitx5-hangul#19`)가 있으므로 `uv run colemak-hangul-linux doctor`로 설치 버전을 확인합니다.
 - 기본값은 `~/.config/xkb/types/complete`를 건드리지 않는 표준 XKB(`TWO_LEVEL`)입니다. `Ctrl+Digit1`은 말 그대로 `Ctrl+!`로, `Ctrl+BracketLeft`는 `Ctrl+{`로 나갑니다. Windows처럼 `Ctrl+1`과 `Ctrl+[`를 유지하고 싶다면 `--ctrl-preserve` 옵션(`just install-ctrl-preserve`)으로 `COLEMAKP_SWAP` 타입을 켤 수 있습니다.
 - 생성된 `fcitx5` 설정은 `[Hotkey/AltTriggerKeys]`를 비워 단독 `Shift` 오동작을 막고, `conf/hangul.conf`에 `WordCommit=False`를 지정해 `살았다` 같은 쌍자음 조합 도중 `살아ㅆ다`로 쪼개지는 현상을 예방합니다.
 

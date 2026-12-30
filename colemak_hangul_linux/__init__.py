@@ -49,6 +49,36 @@ VARIANT_METADATA: dict[str, dict[str, object]] = {
     },
 }
 
+HANGUL_XKB_VARIANTS: tuple[str, ...] = (
+    "hangul_colemakp",
+    "hangul_colemakp_caps_bksp",
+)
+
+HANGUL_XKB_METADATA: dict[str, dict[str, object]] = {
+    "hangul_colemakp": {
+        "profile": "colemakp",
+        "capslock_as_backspace": False,
+        "xkb_description": "Korean Hangul Base (Colemakp 13-key swaps)",
+        "short_label": "ko",
+    },
+    "hangul_colemakp_caps_bksp": {
+        "profile": "colemakp",
+        "capslock_as_backspace": True,
+        "xkb_description": "Korean Hangul Base (Colemakp 13-key swaps, Caps->Bksp)",
+        "short_label": "ko",
+    },
+}
+
+
+def hangul_xkb_variant_for(variant: str) -> str | None:
+    """Return the matching colemakp Hangul base XKB variant, or None for non-p Colemak."""
+    canonical = resolve_variant(variant)
+    if canonical == "colemakp":
+        return "hangul_colemakp"
+    if canonical == "colemakp_caps_bksp":
+        return "hangul_colemakp_caps_bksp"
+    return None
+
 
 def resolve_variant(name: str) -> str:
     """Resolve a canonical variant name or colemak-hangul-win alias."""

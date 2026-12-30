@@ -53,7 +53,14 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     if args.ime in ("fcitx5", "both"):
         written.extend(write_fcitx5_tree(out_dir / "fcitx5", variant=canonical))
     if args.ime in ("kime", "both"):
-        written.extend(write_kime_tree(out_dir / "kime", esc_to_latin=args.esc_to_latin))
+        written.extend(
+            write_kime_tree(
+                out_dir / "kime",
+                esc_to_latin=args.esc_to_latin,
+                variant=canonical,
+                spec=spec,
+            )
+        )
 
     print(
         f"Generated colemak-hangul-linux artifacts (variant={canonical}, ime={args.ime}, "
