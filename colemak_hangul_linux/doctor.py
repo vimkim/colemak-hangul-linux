@@ -104,9 +104,19 @@ def run_doctor(config_home: Path | None = None) -> dict[str, object]:
         )
 
     if "kde" in desktop.lower() or "plasma" in desktop.lower():
-        notes.append(
-            "KDE Plasma: select Fcitx 5 in System Settings -> Keyboard -> Virtual Keyboard (and avoid setting GTK_IM_MODULE/QT_IM_MODULE globally on Plasma Wayland unless needed for XWayland/Electron)."
+        kime_active = (
+            (bool(tools["kime"]) and not bool(tools["fcitx5"]))
+            or env_vars["GTK_IM_MODULE"] == "kime"
+            or env_vars["QT_IM_MODULE"] == "kime"
         )
+        if kime_active:
+            notes.append(
+                "KDE Plasma (kime): select kime in System Settings -> Keyboard -> Virtual Keyboard and verify with `kime-check`."
+            )
+        else:
+            notes.append(
+                "KDE Plasma: select Fcitx 5 in System Settings -> Keyboard -> Virtual Keyboard (and avoid setting GTK_IM_MODULE/QT_IM_MODULE globally on Plasma Wayland unless needed for XWayland/Electron)."
+            )
     elif "gnome" in desktop.lower():
         notes.append(
             "GNOME Wayland: add the colemak_hangul layout in GNOME Settings or use fcitx5 as the active IM."

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from colemak_hangul_linux import fcitx5, kime
+from colemak_hangul_linux import doctor, fcitx5, kime
 from colemak_hangul_linux.installer import install_configs, uninstall_configs
 
 
@@ -143,6 +145,43 @@ class ImeConfigAndInstallerTests(unittest.TestCase):
             self.assertFalse((cfg_home / "xkb" / "symbols" / "colemak_hangul").exists())
             self.assertFalse((cfg_home / "fcitx5" / "conf" / "hangul.conf").exists())
             self.assertFalse((cfg_home / "kime" / "layouts" / "dubeolsik_colemakp.yaml").exists())
+
+    def test_doctor_kde_note_respects_kime_vs_fcitx5(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_home = Path(tmp)
+            with mock.patch.dict(
+                os.environ,
+                {"XDG_SESSION_TYPE": "wayland", "XDG_CURRENT_DESKTOP": "KDE"},
+                clear=True,
+            ), mock.patch.object(
+                doctor,
+                "_cmd_version",
+                side_effect=lambda name: "kime 3.2.0" if name == "kime" else None,
+            ), mock.patch.object(
+                doctor.shutil,
+                "which",
+                side_effect=lambda name: "/usr/bin/kime" if name == "kime" else None,
+            ):
+                report_kime = doctor.run_doctor(config_home=cfg_home)
+            self.assertIn("KDE Plasma (kime):", "\n".join(report_kime["notes"]))  # type: ignore[arg-type]
+            self.assertNotIn("select Fcitx 5", "\n".join(report_kime["notes"]))  # type: ignore[arg-type]
+
+            with mock.patch.dict(
+                os.environ,
+                {"XDG_SESSION_TYPE": "wayland", "XDG_CURRENT_DESKTOP": "KDE"},
+                clear=True,
+            ), mock.patch.object(
+                doctor,
+                "_cmd_version",
+                side_effect=lambda name: "5.1.12" if name == "fcitx5" else None,
+            ), mock.patch.object(
+                doctor.shutil,
+                "which",
+                side_effect=lambda name: "/usr/bin/fcitx5" if name == "fcitx5" else None,
+            ):
+                report_fcitx = doctor.run_doctor(config_home=cfg_home)
+            self.assertIn("select Fcitx 5", "\n".join(report_fcitx["notes"]))  # type: ignore[arg-type]
+            self.assertNotIn("KDE Plasma (kime):", "\n".join(report_fcitx["notes"]))  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":

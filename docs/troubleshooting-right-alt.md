@@ -80,13 +80,12 @@ xev -event keyboard
 
 - **증상**: `install`을 마쳤는데도 `busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList`에 예전 레이아웃이 보이거나, `kime` / `fcitx5`가 이전 설정으로 계속 동작합니다.
 - **해결**:
-  1. KDE Plasma에서 `kxkbrc`를 갱신한 뒤 KWin에 재적용합니다.
+  1. KDE Plasma 6에서 `kxkbrc`를 갱신하면서 `--notify`로 KWin `KConfigWatcher`에 변경을 알립니다.
      ```sh
-     kwriteconfig6 --file kxkbrc --group Layout --key LayoutList colemak_hangul
-     kwriteconfig6 --file kxkbrc --group Layout --key VariantList colemakp
-     busctl --user emit /Layouts org.kde.keyboard reloadConfig
-     busctl --user call org.kde.KWin /KWin org.kde.KWin.reconfigure
+     kwriteconfig6 --notify --file kxkbrc --group Layout --key LayoutList colemak_hangul
+     kwriteconfig6 --notify --file kxkbrc --group Layout --key VariantList colemakp
      ```
+     (`kwriteconfig6 --notify`는 값이 실제로 바뀔 때만 `ConfigChanged` 알림을 보냅니다. 이미 같은 값이 파일에 들어 있었다면 잠시 `us`로 바꿨다가 다시 `colemak_hangul`로 되돌리거나 로그아웃 후 재로그인하세요. KWin 전체 설정 재적용 명령 문법은 `busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure`입니다.)
   2. `kime`이나 `fcitx5`는 KWin Wayland의 가상 키보드 설정(`시스템 설정 -> 키보드 -> 가상 키보드`)으로 실행되므로, 가상 키보드를 껐다 다시 선택하거나 **로그아웃 후 재로그인**해야 새 XKB 키맵과 IME 설정이 모든 앱에 일관되게 적용됩니다.
   3. 터미널에서 `kime`을 직접 수동 실행하면 KWin의 `WAYLAND_SOCKET`이 연결되지 않아 Wayland 앱에 붙지 않으므로, 반드시 KWin 가상 키보드 설정으로 실행되도록 둡니다.
 
@@ -116,7 +115,7 @@ xev -event keyboard
 
 | 변경 항목 | 필요한 작업 |
 | --- | --- |
-| `~/.config/xkb/*` + `kxkbrc` | KWin `reloadConfig` / `reconfigure` (이미 열린 앱이 예전 키맵을 캐시하면 앱 재시작 또는 **재로그인 1회**) |
+| `~/.config/xkb/*` + `kxkbrc` | `kwriteconfig6 --notify` (이미 열린 앱이 예전 키맵을 캐시하면 앱 재시작 또는 **재로그인 1회**) |
 | `~/.config/kime/config.yaml` / `layouts/*.yaml` | 가상 키보드(`kime`) 재시작 또는 **재로그인 1회** |
 | `~/.config/fcitx5/*` | 설치 전 `fcitx5-remote -e` 종료 후 `fcitx5 -d` 재시작 |
 | `~/.config/environment.d/*.conf` (`GTK_IM_MODULE` 등) | **로그아웃 후 재로그인 1회** |
