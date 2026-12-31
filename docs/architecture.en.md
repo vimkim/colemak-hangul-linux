@@ -120,7 +120,7 @@ Comparing six common ways to pair a custom English layout with Korean Dubeolsik 
 | [`colemak_hangul_linux/spec.py`](../colemak_hangul_linux/spec.py) | Spec loader and 94-ASCII bijection validator |
 | [`colemak_hangul_linux/xkb.py`](../colemak_hangul_linux/xkb.py) | 4-variant `symbols/colemak_hangul`, `rules/evdev.xml`, opt-in `types/colemak_hangul` & `types/complete` |
 | [`colemak_hangul_linux/fcitx5.py`](../colemak_hangul_linux/fcitx5.py) | `fcitx5` `profile`, `config`, and `conf/hangul.conf` generator |
-| [`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py) | `kime` `config.yaml` generator |
+| [`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py) | `kime` `config.yaml` and `layouts/dubeolsik_colemakp.yaml` generator |
 | [`colemak_hangul_linux/verify.py`](../colemak_hangul_linux/verify.py) | Headless `libxkbcommon` + `xkbcomp` verifier |
 | [`colemak_hangul_linux/doctor.py`](../colemak_hangul_linux/doctor.py) | Session, DE, IME version, env, and anti-split diagnostics |
 | [`colemak_hangul_linux/installer.py`](../colemak_hangul_linux/installer.py) | XDG installer/uninstaller with `manifest.json` backups |

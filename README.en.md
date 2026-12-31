@@ -110,6 +110,8 @@ Try these four checks in any text field after activation:
 - Confirm `Ctrl+T` (physical `KeyF`) and `Alt+T` work in both English and Hangul modes. (Older `fcitx5` versions below 5.1.12 have an `Alt` forwarding bug, `fcitx5-hangul#19`.)
 - On `Colemakp`, confirm `Digit1` types `!`, `Shift+Digit1` types `1`, `BracketLeft` types `{`, and `Shift+BracketLeft` types `[` (`Ctrl+Digit1` sends `Ctrl+!` by default, or `Ctrl+1` with `--ctrl-preserve`).
 
+If `Right Alt` Hangul toggling does not work, opens window menus, or KDE/IME changes do not take effect, see [`docs/troubleshooting-right-alt.md`](./docs/troubleshooting-right-alt.md) (in Korean).
+
 ### Preview and diagnostics
 
 Generate files without touching `$HOME`, dry-run an install into temporary directories, or inspect your session and `fcitx5` version with `doctor`:
@@ -173,15 +175,20 @@ OK colemakp            ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 sw
 OK colemak             ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp_caps_bksp  ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak_caps_bksp   ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp     ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp_caps_bksp ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp            ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak             ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp_caps_bksp  ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak_caps_bksp   ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp     ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp_caps_bksp ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 ```
 
 ### Repository layout
 
 ```text
+LICENSE
 spec/colemakp.json
 colemak_hangul_linux/
   spec.py
@@ -192,6 +199,10 @@ colemak_hangul_linux/
   verify.py
   doctor.py
   cli.py
+docs/
+  architecture.md
+  architecture.en.md
+  troubleshooting-right-alt.md
 scripts/render-readme-diagrams.sh
 tests/
 ```

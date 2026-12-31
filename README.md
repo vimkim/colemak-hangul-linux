@@ -110,6 +110,8 @@ exec-once = fcitx5 -d
 - 영문과 한글 모드 모두에서 `Ctrl+T`(물리 `KeyF`)와 `Alt+T`가 잘 동작하는지 확인합니다. (`fcitx5` 5.1.12 미만에서는 한글 모드 `Alt` 전달 버그인 `fcitx5-hangul#19`가 있을 수 있습니다.)
 - `Colemakp` 기준으로 `Digit1`은 `!`, `Shift+Digit1`은 `1`, `BracketLeft`는 `{`, `Shift+BracketLeft`는 `[`가 나오는지 확인합니다. (`Ctrl+Digit1`은 기본값에서 `Ctrl+!`, `--ctrl-preserve`를 켜면 `Ctrl+1`입니다.)
 
+`Right Alt` 한영 전환이 안 되거나 창 메뉴가 열리거나 KDE/IME 설정이 반영되지 않을 때는 [`docs/troubleshooting-right-alt.md`](./docs/troubleshooting-right-alt.md)를 참고하세요.
+
 ### 미리 보기와 환경 진단
 
 `$HOME`을 건드리지 않고 생성될 파일을 미리 뽑아보거나 임시 폴더에 드라이런 설치를 해볼 수 있습니다. `doctor`는 세션 종류, `fcitx5` 버전, 설치 상태를 점검합니다.
@@ -173,15 +175,20 @@ OK colemakp            ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 sw
 OK colemak             ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp_caps_bksp  ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak_caps_bksp   ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp     ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp_caps_bksp ctrl_preserve=False keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp            ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak             ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemakp_caps_bksp  ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 OK colemak_caps_bksp   ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp     ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
+OK hangul_colemakp_caps_bksp ctrl_preserve=True  keys=47/47 colemak_shortcuts=17/17 swap_shortcuts=13/13 xkbcomp=ok
 ```
 
 ### 저장소 구조
 
 ```text
+LICENSE
 spec/colemakp.json
 colemak_hangul_linux/
   spec.py
@@ -192,6 +199,10 @@ colemak_hangul_linux/
   verify.py
   doctor.py
   cli.py
+docs/
+  architecture.md
+  architecture.en.md
+  troubleshooting-right-alt.md
 scripts/render-readme-diagrams.sh
 tests/
 ```

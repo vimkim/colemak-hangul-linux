@@ -121,7 +121,7 @@ Linux에서 커스텀 영문 배열과 한글 두벌식을 함께 쓰는 주요 
 | [`colemak_hangul_linux/spec.py`](../colemak_hangul_linux/spec.py) | 명세 로더 및 94자 아스키 전단사 검증기 |
 | [`colemak_hangul_linux/xkb.py`](../colemak_hangul_linux/xkb.py) | 4개 변종 `symbols/colemak_hangul`, `rules/evdev.xml`, 옵트인 `types/colemak_hangul`·`types/complete` 생성 |
 | [`colemak_hangul_linux/fcitx5.py`](../colemak_hangul_linux/fcitx5.py) | `fcitx5` `profile`, `config`, `conf/hangul.conf` 생성 |
-| [`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py) | `kime` `config.yaml` 생성 |
+| [`colemak_hangul_linux/kime.py`](../colemak_hangul_linux/kime.py) | `kime` `config.yaml` 및 `layouts/dubeolsik_colemakp.yaml` 생성 |
 | [`colemak_hangul_linux/verify.py`](../colemak_hangul_linux/verify.py) | `libxkbcommon` + `xkbcomp` 헤드리스 검증기 |
 | [`colemak_hangul_linux/doctor.py`](../colemak_hangul_linux/doctor.py) | 세션/DE/IME 버전/환경변수/분리 버그 설정 진단기 |
 | [`colemak_hangul_linux/installer.py`](../colemak_hangul_linux/installer.py) | `manifest.json` 백업·롤백을 지원하는 XDG 설치/제거기 |

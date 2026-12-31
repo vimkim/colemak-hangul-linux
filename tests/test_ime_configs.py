@@ -41,6 +41,7 @@ class ImeConfigAndInstallerTests(unittest.TestCase):
         self.assertIn("dubeolsik_colemakp:\n      - TreatJongseongAsChoseong", default_yaml)
         self.assertIn("word_commit: false", default_yaml)
         self.assertIn("AltR:", default_yaml)
+        self.assertIn("M-AltR:", default_yaml)
         self.assertIn("Hangul:", default_yaml)
         self.assertNotIn("Esc:", default_yaml)
 
