@@ -12,7 +12,9 @@ This tool sets up Colemak or Colemakp for English typing and Dubeolsik for Korea
 
 ## Why this exists
 
-Pairing Colemak/Colemakp with Korean Dubeolsik on Linux often breaks on `Right Alt` and shortcuts because the stock `us(colemak)` layout turns `Right Alt` into `AltGr`. After using `colemakp` with MSKLC 1.4 and Nalgaeset on Windows since 2015 until a December 2026 Windows bug pushed me to write [vimkim/colemak-hangul-win](https://github.com/vimkim/colemak-hangul-win), I built this companion tool to keep the exact same keymap and `Right Alt` Hangul switching on Linux.
+Pairing Colemak/Colemakp with Korean Dubeolsik on Linux often breaks on `Right Alt` and shortcuts because the stock `us(colemak)` layout turns `Right Alt` into `AltGr`. After using `colemakp` with MSKLC 1.4 and Nalgaeset on Windows since 2015 until a December 2026 Windows bug pushed me (`vimkim`) to write [vimkim/colemak-hangul-win](https://github.com/vimkim/colemak-hangul-win), I built this companion tool to keep the exact same keymap and `Right Alt` Hangul switching on Linux.
+
+As a daily Linux user across Ubuntu, Rocky Linux, Fedora, Arch Linux, and multiple desktop environments, I spent years wrestling with IMEs such as `fcitx` and `kime`. At times I even edited `/usr/share/X11/xkb/symbols/us` directly with `sudo` just to make the layout work, until AI helped me find this clean, optimal setup that lives entirely in `$HOME` without touching system files.
 
 Both projects are open source and maintained from daily Windows and Linux use; report bugs or suggest features in [GitHub Issues](https://github.com/vimkim/colemak-hangul-linux/issues).
 

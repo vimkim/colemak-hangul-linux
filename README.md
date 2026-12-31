@@ -14,6 +14,8 @@ Linux에서 영문은 `Colemak` 또는 `Colemakp`로, 한글은 두벌식으로 
 
 Linux에서 Colemak/Colemakp과 두벌식 한글을 함께 쓰면 기본 `us(colemak)` 레이아웃이 `Right Alt`를 `AltGr`로 바꿔 버려 한영 전환과 단축키가 엉키기 쉽습니다. 이 저장소는 2015년부터 MSKLC 1.4와 날개셋 조합으로 `colemakp`를 써 오다 2026년 12월 Windows 버그를 계기로 [vimkim/colemak-hangul-win](https://github.com/vimkim/colemak-hangul-win)을 직접 만든 제작자가, 같은 키 배열과 한영 전환 경험을 Linux에서도 그대로 쓰기 위해 만든 자매 프로젝트입니다.
 
+제작자(vimkim)는 Ubuntu, Rocky Linux, Fedora, Arch Linux 등 여러 배포판과 데스크톱 환경(DE)에서 Linux를 매일 써 오며 `fcitx`, `kime` 등 다양한 입력기와 사투를 벌여 왔습니다. 때로는 `/usr/share/X11/xkb/symbols/us` 파일을 `sudo`로 직접 편집해 개조해서 쓰기도 했으나, AI의 도움을 받아 시스템 파일을 건드리지 않는 최적의 설정 방법을 찾아내어 이 도구로 정리했습니다.
+
 Windows와 Linux 실사용을 바탕으로 오픈소스로 유지보수하고 있으며, 버그 제보나 기능 개선 요청은 [GitHub Issues](https://github.com/vimkim/colemak-hangul-linux/issues)에 남겨 주세요.
 
 ## 나에게 맞는 옵션 고르기
